@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: hyper_postgres
+    environment:
+      POSTGRES_DB: dbc:postgresql://dpg-d58j1um3jp1c73bhrs30-a.oregon-postgres.render.com/arena51_db
+      POSTGRES_USER: hitendras940
+      POSTGRES_PASSWORD: 4Oz0mlpcEeYJJD6C3G8VzaOmudAyO0hx
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - turf_network
+
+  app:
+    build: .
+    container_name: hyper_backend
+    ports:
+      - "5000:5000"
+    environment:
+      # Database
+      SPRING_DATASOURCE_URL: dbc:postgresql://dpg-d58j1um3jp1c73bhrs30-a.oregon-postgres.render.com/arena51_db
+      SPRING_DATASOURCE_USERNAME: hitendras940
+      SPRING_DATASOURCE_PASSWORD: 4Oz0mlpcEeYJJD6C3G8VzaOmudAyO0hx
+
+      # JWT
+      JWT_SECRET: yjOHvWD5kJ+tOTZfuMsiZKzz0ekVfLmhUHcG5AESVnwdOy4+0Syu/Qcn/dMni1YmcI1jB+9adwhaGlqDbl4BsA==
+      JWT_EXPIRATION: 86400000
+
+      # ✅ EMAIL (THIS WAS MISSING)
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USERNAME: testm2327@gmail.com
+      SMTP_PASSWORD: ufgscttecoskyolc
+
+      # Timezone
+      TZ: Asia/Kolkata
+
+    depends_on:
+      - postgres
+    networks:
+      - turf_network
+
+volumes:
+  postgres_data:
+
+networks:
+  turf_network:
+    driver: bridge

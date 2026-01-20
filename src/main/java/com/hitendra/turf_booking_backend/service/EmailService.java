@@ -1,93 +1,56 @@
 package com.hitendra.turf_booking_backend.service;
 
-import com.sendgrid.*;
-import com.sendgrid.helpers.mail.Mail;
-import com.sendgrid.helpers.mail.objects.Content;
-import com.sendgrid.helpers.mail.objects.Email;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
-
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class EmailService {
 
-    @Value("${sendgrid.api-key}")
-    private String sendGridApiKey;
+    private final GmailService gmailService;
 
-    @Value("${sendgrid.from-email}")
+    @Value("${email.from-email}")
     private String fromEmail;
 
-    @Value("${sendgrid.from-name}")
+    @Value("${email.from-name}")
     private String fromName;
 
     /**
-     * Send OTP email to user using SendGrid HTTP API
+     * Send OTP email to user using Gmail API
      */
     public void sendOtpEmail(String toEmail, String otpCode) {
         try {
-            Email from = new Email(fromEmail, fromName);
-            Email to = new Email(toEmail);
+            log.info("Sending OTP email to: {}", toEmail);
+
             String subject = "Your Hyper OTP Code";
-            Content content = new Content("text/html", buildOtpEmailBody(otpCode));
+            String htmlBody = buildOtpEmailBody(otpCode);
 
-            Mail mail = new Mail(from, subject, to, content);
+            gmailService.sendEmail(toEmail, subject, htmlBody);
 
-            SendGrid sg = new SendGrid(sendGridApiKey);
-            Request request = new Request();
+            log.info("OTP email sent successfully to: {}", toEmail);
 
-            request.setMethod(Method.POST);
-            request.setEndpoint("mail/send");
-            request.setBody(mail.build());
-
-            Response response = sg.api(request);
-
-            if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
-                log.info("OTP email sent successfully to: {} (Status: {})", toEmail, response.getStatusCode());
-            } else {
-                log.error("Failed to send OTP email. Status: {}, Body: {}",
-                    response.getStatusCode(), response.getBody());
-                throw new RuntimeException("SendGrid returned status: " + response.getStatusCode());
-            }
-
-        } catch (IOException e) {
-            log.error("IOException while sending OTP email to: {}", toEmail, e);
-            throw new RuntimeException("Failed to send OTP email: " + e.getMessage(), e);
         } catch (Exception e) {
-            log.error("Unexpected error sending OTP email to: {}", toEmail, e);
+            log.error("Failed to send OTP email to: {}", toEmail, e);
             throw new RuntimeException("Failed to send OTP email: " + e.getMessage(), e);
         }
     }
 
     /**
-     * Send welcome email to new users using SendGrid HTTP API
+     * Send welcome email to new users using Gmail API
      */
     public void sendWelcomeEmail(String toEmail, String userName) {
         try {
-            Email from = new Email(fromEmail, fromName);
-            Email to = new Email(toEmail);
+            log.info("Sending welcome email to: {}", toEmail);
+
             String subject = "Welcome to Hyper!";
-            Content content = new Content("text/html", buildWelcomeEmailBody(userName));
+            String htmlBody = buildWelcomeEmailBody(userName);
 
-            Mail mail = new Mail(from, subject, to, content);
+            gmailService.sendEmail(toEmail, subject, htmlBody);
 
-            SendGrid sg = new SendGrid(sendGridApiKey);
-            Request request = new Request();
-
-            request.setMethod(Method.POST);
-            request.setEndpoint("mail/send");
-            request.setBody(mail.build());
-
-            Response response = sg.api(request);
-
-            if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
-                log.info("Welcome email sent successfully to: {} (Status: {})", toEmail, response.getStatusCode());
-            } else {
-                log.warn("Failed to send welcome email. Status: {}, Body: {}",
-                    response.getStatusCode(), response.getBody());
-            }
+            log.info("Welcome email sent successfully to: {}", toEmail);
 
         } catch (Exception e) {
             log.error("Failed to send welcome email to: {}", toEmail, e);

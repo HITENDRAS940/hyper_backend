@@ -9,7 +9,7 @@ import java.util.TimeZone;
 
 @SpringBootApplication
 @EnableScheduling
-public class TurfBookingBackendApplication {
+public class HyperBackendApplication {
 
     @PostConstruct
     public void init() {
@@ -18,7 +18,7 @@ public class TurfBookingBackendApplication {
     }
 
     public static void main(String[] args) {
-        SpringApplication.run(TurfBookingBackendApplication.class, args);
+        SpringApplication.run(HyperBackendApplication.class, args);
     }
 
 }
